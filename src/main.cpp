@@ -24,22 +24,48 @@ void loop()
   rotaryEncoder.tick();
 }
 
+bool buttonPressed = false;
+bool rotateSincePressed = false;
 void onButtonPress()
 {
-  Serial.println("Button Pressed");
+  buttonPressed = true;
+  rotateSincePressed = false;
 }
 
 void onButtonRelease()
 {
-  Serial.println("Button Release");
+  if (!rotateSincePressed)
+  {
+    Serial.println("Toggle Light");
+  }
+
+  buttonPressed = false;
 }
 
 void onRotateCW()
 {
-  Serial.println("Rotate Clockwise");
+  rotateSincePressed = true;
+
+  if (buttonPressed)
+  {
+    Serial.println("Colour Temperature Up");
+  }
+  else
+  {
+    Serial.println("Brightness Up");
+  }
 }
 
 void onRotateCCW()
 {
-  Serial.println("Rotate CounterClockwise");
+  rotateSincePressed = true;
+
+  if (buttonPressed)
+  {
+    Serial.println("Colour Temperature Down");
+  }
+  else
+  {
+    Serial.println("Brightness Down");
+  }
 }
