@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include "RotaryEncoder.h"
 
-RotaryEncoder::RotaryEncoder(int button, int pin1, int pin2)
+RotaryEncoder::RotaryEncoder(int button, int pin1, int pin2, void onButtonPress(), void onButtonRelease(), void onRotateCW(), void onRotateCCW())
 {
   _button = button;
   _pin1 = pin1;
@@ -16,6 +16,11 @@ RotaryEncoder::RotaryEncoder(int button, int pin1, int pin2)
 
   _pin1ChangeCount = 0;
   _pin2ChangeCount = 0;
+
+  _onButtonPress = onButtonPress;
+  _onButtonRelease = onButtonRelease;
+  _onRotateCW = onRotateCW;
+  _onRotateCCW = onRotateCCW;
 }
 
 void RotaryEncoder::tick()
@@ -29,11 +34,11 @@ void RotaryEncoder::tick()
 
     if (newBtnValue == LOW)
     {
-      Serial.println("Button Pressed");
+      _onButtonPress();
     }
     else
     {
-      Serial.println("Button Released");
+      _onButtonRelease();
     }
   }
 
@@ -52,7 +57,7 @@ void RotaryEncoder::tick()
 
       if (_pin1Value != _pin2Value)
       {
-        Serial.println("rotate counterclockwise");
+        _onRotateCCW();
       }
     }
   }
@@ -69,7 +74,7 @@ void RotaryEncoder::tick()
 
       if (_pin1Value != _pin2Value)
       {
-        Serial.println("rotate clockwise");
+        _onRotateCW();
       }
     }
   }
