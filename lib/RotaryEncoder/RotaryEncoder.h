@@ -23,19 +23,10 @@ private:
   int _pin1ChangeCount, _pin2ChangeCount;
 
   // Callbacks
-  // using _onButtonPress = std::function<void *(void *)>;
-  // using _onButtonRelease = std::function<void *(void *)>;
-  // using _onRotateCW = std::function<void *(void *)>;
-  // using _onRotateCCW = std::function<void *(void *)>;
   std::function<void(void)> _onButtonPress;
   std::function<void(void)> _onButtonRelease;
   std::function<void(void)> _onRotateCW;
   std::function<void(void)> _onRotateCCW;
-
-  // // void (*_onButtonPress)();
-  // void (*_onButtonRelease)();
-  // void (*_onRotateCW)();
-  // void (*_onRotateCCW)();
 };
 
 #endif

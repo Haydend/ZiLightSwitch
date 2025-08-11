@@ -7,8 +7,8 @@ RotaryEncoder::RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int p
   _pin2 = pin2;
 
   _buttonValue = HIGH;
-  _pin1Value = _hal.digitalReadMock(_pin1);
-  _pin2Value = _hal.digitalReadMock(_pin2);
+  _pin1Value = _hal.digitalRead(_pin1);
+  _pin2Value = _hal.digitalRead(_pin2);
 
   _pin1ChangeCount = 0;
   _pin2ChangeCount = 0;
@@ -22,7 +22,7 @@ RotaryEncoder::RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int p
 void RotaryEncoder::tick()
 {
 
-  bool newBtnValue = _hal.digitalReadMock(_button);
+  bool newBtnValue = _hal.digitalRead(_button);
   if (newBtnValue != _buttonValue)
   { // Push button pressed
     // delay(100); // Key debounce handling
@@ -39,8 +39,8 @@ void RotaryEncoder::tick()
   }
 
   // Check for dt change
-  bool newDtValue = _hal.digitalReadMock(_pin1);
-  bool newClkValue = _hal.digitalReadMock(_pin2);
+  bool newDtValue = _hal.digitalRead(_pin1);
+  bool newClkValue = _hal.digitalRead(_pin2);
   if (newDtValue != _pin1Value)
   {
     _pin1ChangeCount += 1;

@@ -12,7 +12,7 @@ namespace hardwareAbstraction
     Hal() = default;
     ~Hal() = default;
 
-    bool digitalReadMock(uint8_t pinId) const override;
+    bool digitalRead(uint8_t pinId) const override;
     void digitalWrite(uint8_t pinId, bool value) const override;
   };
 
