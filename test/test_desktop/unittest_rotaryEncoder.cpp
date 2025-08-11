@@ -35,9 +35,6 @@ protected:
     delete rotaryEncoder;
   }
 
-  // void onEvent() {}
-
-  //
   NiceMock<Hal_mock> hal_mock{};
   RotaryEncoder *rotaryEncoder{nullptr};
 };

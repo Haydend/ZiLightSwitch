@@ -3,17 +3,18 @@
 
 #include "hal_if.h"
 
-namespace hardwareAbstraction{
-
-class Hal : public Hal_IF
+namespace hardwareAbstraction
 {
-public:
+
+  class Hal : public Hal_IF
+  {
+  public:
     Hal() = default;
     ~Hal() = default;
 
-    bool digitalRead(uint8_t pinId) const override;
+    bool digitalReadMock(uint8_t pinId) const override;
     void digitalWrite(uint8_t pinId, bool value) const override;
-};
+  };
 
 } // hardwareAbstraction
 

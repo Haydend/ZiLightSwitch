@@ -1,19 +1,28 @@
 #ifndef HAL_IF
 #define HAL_IF
 
+#if defined(ARDUINO)
+
+#include <Arduino.h>
+
+#else
+
 #include "arduino_types.h"
 
-namespace hardwareAbstraction {
+#endif
 
-// Hardware Abstraction Layer Interface class
-class Hal_IF
+namespace hardwareAbstraction
 {
-public:
+
+  // Hardware Abstraction Layer Interface class
+  class Hal_IF
+  {
+  public:
     virtual ~Hal_IF() = default;
 
-    virtual bool digitalRead(uint8_t pinId) const= 0;
+    virtual bool digitalReadMock(uint8_t pinId) const = 0;
     virtual void digitalWrite(uint8_t pinId, bool value) const = 0;
-};
+  };
 
 } // hardwareAbstraction
 
