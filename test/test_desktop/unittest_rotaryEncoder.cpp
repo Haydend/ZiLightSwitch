@@ -1,9 +1,5 @@
-// #ifndef ARDUINO
-
 #include <gtest/gtest.h>
-
 #include "mocks/hal_mock.h"
-
 #include "RotaryEncoder.h"
 
 using ::testing::_;
@@ -15,19 +11,26 @@ void onEvent() {}
 class rotaryEncoder_Test : public ::testing::Test
 {
 protected:
-  using CallbackFunctionMock = testing::MockFunction<void(void)>;
-  CallbackFunctionMock onButtonPress_mock;
-  CallbackFunctionMock onButtonRelease_mock;
-  CallbackFunctionMock onRotateCW_mock;
-  CallbackFunctionMock onRotateCCW_mock;
+  using CallbackFunction = testing::MockFunction<void(void)>;
+  CallbackFunction onButtonPress_mock;
+  CallbackFunction onButtonRelease_mock;
+  CallbackFunction onRotateCW_mock;
+  CallbackFunction onRotateCCW_mock;
+
+  int encClick = 1;
+  int encAPin = 2;
+  int encBPin = 3;
 
   virtual void SetUp()
   {
     // Start encoder with a and b pins both high
-    EXPECT_CALL(hal_mock, digitalRead(2)).WillOnce(Return(HIGH));
-    EXPECT_CALL(hal_mock, digitalRead(3)).WillOnce(Return(HIGH));
+    EXPECT_CALL(hal_mock, digitalRead(encAPin)).WillRepeatedly(Return(HIGH));
+    EXPECT_CALL(hal_mock, digitalRead(encBPin)).WillRepeatedly(Return(HIGH));
 
-    rotaryEncoder = new RotaryEncoder(hal_mock, 1, 2, 3, onButtonPress_mock.AsStdFunction(), onButtonRelease_mock.AsStdFunction(), onRotateCW_mock.AsStdFunction(), onRotateCCW_mock.AsStdFunction());
+    // Start button not pressed (pin is pulled high)
+    EXPECT_CALL(hal_mock, digitalRead(encClick)).WillRepeatedly(Return(HIGH));
+
+    rotaryEncoder = new RotaryEncoder(hal_mock, encClick, encAPin, encBPin, onButtonPress_mock.AsStdFunction(), onButtonRelease_mock.AsStdFunction(), onRotateCW_mock.AsStdFunction(), onRotateCCW_mock.AsStdFunction());
   }
 
   virtual void TearDown()
@@ -47,13 +50,11 @@ void tick11Times(RotaryEncoder *rotaryEncoder)
   }
 }
 
-TEST_F(rotaryEncoder_Test, when_pin_1_changes_before_pin_2_CCW_event_callback_triggered)
+TEST_F(rotaryEncoder_Test, when_encA_changes_before_encB_CCW_event_callback_triggered)
 {
-  EXPECT_CALL(hal_mock, digitalRead(1)).WillRepeatedly(Return(HIGH)); // Keep Button unpressed
-
   // Mock Pin A changing before B
-  EXPECT_CALL(hal_mock, digitalRead(2)).WillRepeatedly(Return(LOW));
-  EXPECT_CALL(hal_mock, digitalRead(3)).WillRepeatedly(Return(HIGH));
+  EXPECT_CALL(hal_mock, digitalRead(encAPin)).WillRepeatedly(Return(LOW));
+  EXPECT_CALL(hal_mock, digitalRead(encBPin)).WillRepeatedly(Return(HIGH));
 
   // Pin A changing first means we are rotating counter clock wise
   // Check CCW event callback is called
@@ -71,4 +72,24 @@ TEST_F(rotaryEncoder_Test, when_pin_1_changes_before_pin_2_CCW_event_callback_tr
   tick11Times(rotaryEncoder);
 }
 
-// #endif
+TEST_F(rotaryEncoder_Test, when_encB_changes_before_encA_CW_event_callback_triggered)
+{
+  // Mock Pin A changing before B
+  EXPECT_CALL(hal_mock, digitalRead(encAPin)).WillRepeatedly(Return(HIGH));
+  EXPECT_CALL(hal_mock, digitalRead(encBPin)).WillRepeatedly(Return(LOW));
+
+  // Pin B changing first means we are rotating clock wise
+  // Check CW event callback is called
+  EXPECT_CALL(onRotateCW_mock, Call()).Times(1);
+
+  // Check other event callbacks are never called
+  EXPECT_CALL(onRotateCCW_mock, Call()).Times(0);
+  EXPECT_CALL(onButtonPress_mock, Call()).Times(0);
+  EXPECT_CALL(onButtonRelease_mock, Call()).Times(0);
+
+  // Because of debouncing, the pin needs to have changed for over 10 ticks before any action is taken
+  tick11Times(rotaryEncoder);
+
+  // Throw in another 11 ticks to check the event call back is not triggered more than once
+  tick11Times(rotaryEncoder);
+}
