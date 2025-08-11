@@ -4,35 +4,40 @@
 #include "hal_if.h"
 #include <functional>
 
-enum RotaryEncoderEvent
+namespace RotaryEncoder
 {
-  ROTATE_CW,
-  ROTATE_CCW,
-  BUTTON_PRESSED,
-  BUTTON_RELEASED,
-};
 
-class RotaryEncoder
-{
-public:
-  // ----- Constructor -----
-  RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int pin1, int pin2, std::function<void(RotaryEncoderEvent)> onEvent);
+  enum Event
+  {
+    ROTATE_CW,
+    ROTATE_CCW,
+    BUTTON_PRESSED,
+    BUTTON_RELEASED,
+  };
 
-  ~RotaryEncoder() = default;
+  class RotaryEncoder
+  {
+  public:
+    // ----- Constructor -----
+    RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int pin1, int pin2, std::function<void(Event)> onEvent);
 
-  void initialize();
+    ~RotaryEncoder() = default;
 
-  void tick();
+    void initialize();
 
-private:
-  hardwareAbstraction::Hal_IF &_hal;
+    void tick();
 
-  int _button, _pin1, _pin2; // Arduino pins used for the encoder.
+  private:
+    hardwareAbstraction::Hal_IF &_hal;
 
-  bool _buttonValue, _pin1Value, _pin2Value;
-  int _pin1ChangeCount, _pin2ChangeCount;
+    int _button, _pin1, _pin2; // Arduino pins used for the encoder.
 
-  std::function<void(RotaryEncoderEvent)> _onEvent;
-};
+    bool _buttonValue, _pin1Value, _pin2Value;
+    int _pin1ChangeCount, _pin2ChangeCount;
+
+    std::function<void(Event)> _onEvent;
+  };
+
+}
 
 #endif

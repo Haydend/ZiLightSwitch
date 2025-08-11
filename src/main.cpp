@@ -7,11 +7,11 @@ uint8_t button = D2;
 uint8_t dt = D1;
 uint8_t clk = D0;
 
-void onRotaryEncoderEvent(RotaryEncoderEvent);
+void onRotaryEncoderEvent(RotaryEncoder::Event);
 
 hardwareAbstraction::Hal hal = hardwareAbstraction::Hal();
 
-RotaryEncoder rotaryEncoder = RotaryEncoder(hal, button, dt, clk, onRotaryEncoderEvent);
+RotaryEncoder::RotaryEncoder rotaryEncoder = RotaryEncoder::RotaryEncoder(hal, button, dt, clk, onRotaryEncoderEvent);
 
 void setup()
 {
@@ -77,21 +77,21 @@ void onRotateCCW()
   }
 }
 
-void onRotaryEncoderEvent(RotaryEncoderEvent event)
+void onRotaryEncoderEvent(RotaryEncoder::Event event)
 {
-  if (event == ROTATE_CW)
+  if (event == RotaryEncoder::ROTATE_CW)
   {
     onRotateCW();
   }
-  else if (event == ROTATE_CCW)
+  else if (event == RotaryEncoder::ROTATE_CCW)
   {
     onRotateCCW();
   }
-  else if (event == BUTTON_PRESSED)
+  else if (event == RotaryEncoder::BUTTON_PRESSED)
   {
     onButtonPress();
   }
-  else if (event == BUTTON_RELEASED)
+  else if (event == RotaryEncoder::BUTTON_RELEASED)
   {
     onButtonRelease();
   }

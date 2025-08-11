@@ -1,77 +1,82 @@
 #include "RotaryEncoder.h"
 
-RotaryEncoder::RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int pin1, int pin2, std::function<void(RotaryEncoderEvent)> onEvent) : _hal(hal)
-{
-  _button = button;
-  _pin1 = pin1;
-  _pin2 = pin2;
-
-  _pin1ChangeCount = 0;
-  _pin2ChangeCount = 0;
-
-  _onEvent = onEvent;
-}
-
-void RotaryEncoder::initialize()
-{
-  _buttonValue = HIGH;
-  _pin1Value = _hal.digitalRead(_pin1);
-  _pin2Value = _hal.digitalRead(_pin2);
-}
-
-void RotaryEncoder::tick()
+namespace RotaryEncoder
 {
 
-  bool newBtnValue = _hal.digitalRead(_button);
-  if (newBtnValue != _buttonValue)
-  { // Push button pressed
-    // delay(100); // Key debounce handling
-    _buttonValue = newBtnValue;
+  RotaryEncoder::RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int pin1, int pin2, std::function<void(Event)> onEvent) : _hal(hal)
+  {
+    _button = button;
+    _pin1 = pin1;
+    _pin2 = pin2;
 
-    if (newBtnValue == LOW)
-    {
-      _onEvent(BUTTON_PRESSED);
-    }
-    else
-    {
-      _onEvent(BUTTON_RELEASED);
-    }
+    _pin1ChangeCount = 0;
+    _pin2ChangeCount = 0;
+
+    _onEvent = onEvent;
   }
 
-  // Check for dt change
-  bool newDtValue = _hal.digitalRead(_pin1);
-  bool newClkValue = _hal.digitalRead(_pin2);
-  if (newDtValue != _pin1Value)
+  void RotaryEncoder::initialize()
   {
-    _pin1ChangeCount += 1;
+    _buttonValue = HIGH;
+    _pin1Value = _hal.digitalRead(_pin1);
+    _pin2Value = _hal.digitalRead(_pin2);
+  }
 
-    if (_pin1ChangeCount > 10)
-    {
-      // Debounce input by waiting for over 10 loops with input changed before confirming
-      _pin1Value = newDtValue;
-      _pin1ChangeCount = 0;
+  void RotaryEncoder::tick()
+  {
 
-      if (_pin1Value != _pin2Value)
+    bool newBtnValue = _hal.digitalRead(_button);
+    if (newBtnValue != _buttonValue)
+    { // Push button pressed
+      // delay(100); // Key debounce handling
+      _buttonValue = newBtnValue;
+
+      if (newBtnValue == LOW)
       {
-        _onEvent(ROTATE_CCW);
+        _onEvent(BUTTON_PRESSED);
+      }
+      else
+      {
+        _onEvent(BUTTON_RELEASED);
+      }
+    }
+
+    // Check for dt change
+    bool newDtValue = _hal.digitalRead(_pin1);
+    bool newClkValue = _hal.digitalRead(_pin2);
+    if (newDtValue != _pin1Value)
+    {
+      _pin1ChangeCount += 1;
+
+      if (_pin1ChangeCount > 10)
+      {
+        // Debounce input by waiting for over 10 loops with input changed before confirming
+        _pin1Value = newDtValue;
+        _pin1ChangeCount = 0;
+
+        if (_pin1Value != _pin2Value)
+        {
+          _onEvent(ROTATE_CCW);
+        }
+      }
+    }
+
+    if (newClkValue != _pin2Value)
+    {
+      _pin2ChangeCount += 1;
+
+      if (_pin2ChangeCount > 10)
+      {
+        // Debounce input by waiting for over 10 loops with input changed before confirming
+        _pin2Value = newClkValue;
+        _pin2ChangeCount = 0;
+
+        if (_pin1Value != _pin2Value)
+        {
+          _onEvent(ROTATE_CW);
+        }
       }
     }
   }
 
-  if (newClkValue != _pin2Value)
-  {
-    _pin2ChangeCount += 1;
-
-    if (_pin2ChangeCount > 10)
-    {
-      // Debounce input by waiting for over 10 loops with input changed before confirming
-      _pin2Value = newClkValue;
-      _pin2ChangeCount = 0;
-
-      if (_pin1Value != _pin2Value)
-      {
-        _onEvent(ROTATE_CW);
-      }
-    }
-  }
 }
