@@ -1,4 +1,4 @@
-#ifndef ARDUINO
+// #ifndef ARDUINO
 
 #include <gtest/gtest.h>
 
@@ -39,7 +39,15 @@ protected:
   RotaryEncoder *rotaryEncoder{nullptr};
 };
 
-TEST_F(rotaryEncoder_Test, reads_current_input_of_a_and_b)
+void tick11Times(RotaryEncoder *rotaryEncoder)
+{
+  for (int i = 0; i < 11; i++)
+  {
+    rotaryEncoder->tick();
+  }
+}
+
+TEST_F(rotaryEncoder_Test, when_pin_1_changes_before_pin_2_CCW_event_callback_triggered)
 {
   EXPECT_CALL(hal_mock, digitalRead(1)).WillRepeatedly(Return(HIGH)); // Keep Button unpressed
 
@@ -57,30 +65,10 @@ TEST_F(rotaryEncoder_Test, reads_current_input_of_a_and_b)
   EXPECT_CALL(onButtonRelease_mock, Call()).Times(0);
 
   // Because of debouncing, the pin needs to have changed for over 10 ticks before any action is taken
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
+  tick11Times(rotaryEncoder);
 
   // Throw in another 11 ticks to check the event call back is not triggered more than once
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
-  rotaryEncoder->tick();
+  tick11Times(rotaryEncoder);
 }
 
-#endif
+// #endif
