@@ -24,8 +24,8 @@ protected:
   virtual void SetUp()
   {
     // Start encoder with a and b pins both high
-    EXPECT_CALL(hal_mock, digitalRead(2)).WillOnce(Return(HIGH));
-    EXPECT_CALL(hal_mock, digitalRead(3)).WillOnce(Return(HIGH));
+    EXPECT_CALL(hal_mock, digitalReadMock(2)).WillOnce(Return(HIGH));
+    EXPECT_CALL(hal_mock, digitalReadMock(3)).WillOnce(Return(HIGH));
 
     rotaryEncoder = new RotaryEncoder(hal_mock, 1, 2, 3, onButtonPress_mock.AsStdFunction(), onButtonRelease_mock.AsStdFunction(), onRotateCW_mock.AsStdFunction(), onRotateCCW_mock.AsStdFunction());
   }
@@ -41,11 +41,11 @@ protected:
 
 TEST_F(rotaryEncoder_Test, reads_current_input_of_a_and_b)
 {
-  EXPECT_CALL(hal_mock, digitalRead(1)).WillRepeatedly(Return(HIGH)); // Keep Button unpressed
+  EXPECT_CALL(hal_mock, digitalReadMock(1)).WillRepeatedly(Return(HIGH)); // Keep Button unpressed
 
   // Mock Pin A changing before B
-  EXPECT_CALL(hal_mock, digitalRead(2)).WillRepeatedly(Return(LOW));
-  EXPECT_CALL(hal_mock, digitalRead(3)).WillRepeatedly(Return(HIGH));
+  EXPECT_CALL(hal_mock, digitalReadMock(2)).WillRepeatedly(Return(LOW));
+  EXPECT_CALL(hal_mock, digitalReadMock(3)).WillRepeatedly(Return(HIGH));
 
   // Pin A changing first means we are rotating counter clock wise
   // Check CCW event callback is called

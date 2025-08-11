@@ -8,7 +8,7 @@
 class Hal_mock : public hardwareAbstraction::Hal_IF
 {
 public:
-  MOCK_METHOD(bool, digitalRead, (uint8_t pinId), (const, override));
+  MOCK_METHOD(bool, digitalReadMock, (uint8_t pinId), (const, override));
   MOCK_METHOD(void, digitalWrite, (uint8_t pinId, bool value), (const, override));
 };
 
