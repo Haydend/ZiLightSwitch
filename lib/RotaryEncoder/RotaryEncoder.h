@@ -4,11 +4,19 @@
 #include "hal_if.h"
 #include <functional>
 
+enum RotaryEncoderEvent
+{
+  ROTATE_CW,
+  ROTATE_CCW,
+  BUTTON_PRESSED,
+  BUTTON_RELEASED,
+};
+
 class RotaryEncoder
 {
 public:
   // ----- Constructor -----
-  RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int pin1, int pin2, std::function<void(void)> onButtonPress, std::function<void(void)> onButtonRelease, std::function<void(void)> onRotateCW, std::function<void(void)> onRotateCCW);
+  RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int pin1, int pin2, std::function<void(RotaryEncoderEvent)> onEvent);
 
   ~RotaryEncoder() = default;
 
@@ -24,11 +32,7 @@ private:
   bool _buttonValue, _pin1Value, _pin2Value;
   int _pin1ChangeCount, _pin2ChangeCount;
 
-  // Callbacks
-  std::function<void(void)> _onButtonPress;
-  std::function<void(void)> _onButtonRelease;
-  std::function<void(void)> _onRotateCW;
-  std::function<void(void)> _onRotateCCW;
+  std::function<void(RotaryEncoderEvent)> _onEvent;
 };
 
 #endif

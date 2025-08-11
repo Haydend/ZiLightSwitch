@@ -11,11 +11,7 @@ void onEvent() {}
 class rotaryEncoder_Test : public ::testing::Test
 {
 protected:
-  using CallbackFunction = testing::MockFunction<void(void)>;
-  CallbackFunction onButtonPress_mock;
-  CallbackFunction onButtonRelease_mock;
-  CallbackFunction onRotateCW_mock;
-  CallbackFunction onRotateCCW_mock;
+  testing::MockFunction<void(RotaryEncoderEvent)> onEvent_mock;
 
   int encClick = 1;
   int encAPin = 2;
@@ -30,7 +26,7 @@ protected:
     // Start button not pressed (pin is pulled high)
     EXPECT_CALL(hal_mock, digitalRead(encClick)).WillRepeatedly(Return(HIGH));
 
-    rotaryEncoder = new RotaryEncoder(hal_mock, encClick, encAPin, encBPin, onButtonPress_mock.AsStdFunction(), onButtonRelease_mock.AsStdFunction(), onRotateCW_mock.AsStdFunction(), onRotateCCW_mock.AsStdFunction());
+    rotaryEncoder = new RotaryEncoder(hal_mock, encClick, encAPin, encBPin, onEvent_mock.AsStdFunction());
     rotaryEncoder->initialize();
   }
 
@@ -54,12 +50,12 @@ TEST_F(rotaryEncoder_Test, when_encA_changes_before_encB_CCW_event_callback_trig
 
   // Pin A changing first means we are rotating counter clock wise
   // Check CCW event callback is called
-  EXPECT_CALL(onRotateCCW_mock, Call()).Times(1);
+  EXPECT_CALL(onEvent_mock, Call(ROTATE_CCW)).Times(1);
 
   // Check other event callbacks are never called
-  EXPECT_CALL(onRotateCW_mock, Call()).Times(0);
-  EXPECT_CALL(onButtonPress_mock, Call()).Times(0);
-  EXPECT_CALL(onButtonRelease_mock, Call()).Times(0);
+  EXPECT_CALL(onEvent_mock, Call(ROTATE_CW)).Times(0);
+  EXPECT_CALL(onEvent_mock, Call(BUTTON_PRESSED)).Times(0);
+  EXPECT_CALL(onEvent_mock, Call(BUTTON_RELEASED)).Times(0);
 
   // Because of debouncing, the pin needs to have changed for over 10 ticks before any action is taken
   tick11Times(rotaryEncoder);
@@ -76,12 +72,12 @@ TEST_F(rotaryEncoder_Test, when_encB_changes_before_encA_CW_event_callback_trigg
 
   // Pin B changing first means we are rotating clock wise
   // Check CW event callback is called
-  EXPECT_CALL(onRotateCW_mock, Call()).Times(1);
+  EXPECT_CALL(onEvent_mock, Call(ROTATE_CW)).Times(1);
 
   // Check other event callbacks are never called
-  EXPECT_CALL(onRotateCCW_mock, Call()).Times(0);
-  EXPECT_CALL(onButtonPress_mock, Call()).Times(0);
-  EXPECT_CALL(onButtonRelease_mock, Call()).Times(0);
+  EXPECT_CALL(onEvent_mock, Call(ROTATE_CCW)).Times(0);
+  EXPECT_CALL(onEvent_mock, Call(BUTTON_PRESSED)).Times(0);
+  EXPECT_CALL(onEvent_mock, Call(BUTTON_RELEASED)).Times(0);
 
   // Because of debouncing, the pin needs to have changed for over 10 ticks before any action is taken
   tick11Times(rotaryEncoder);

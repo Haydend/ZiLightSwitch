@@ -1,6 +1,6 @@
 #include "RotaryEncoder.h"
 
-RotaryEncoder::RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int pin1, int pin2, std::function<void(void)> onButtonPress, std::function<void(void)> onButtonRelease, std::function<void(void)> onRotateCW, std::function<void(void)> onRotateCCW) : _hal(hal)
+RotaryEncoder::RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int pin1, int pin2, std::function<void(RotaryEncoderEvent)> onEvent) : _hal(hal)
 {
   _button = button;
   _pin1 = pin1;
@@ -9,10 +9,7 @@ RotaryEncoder::RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int p
   _pin1ChangeCount = 0;
   _pin2ChangeCount = 0;
 
-  _onButtonPress = onButtonPress;
-  _onButtonRelease = onButtonRelease;
-  _onRotateCW = onRotateCW;
-  _onRotateCCW = onRotateCCW;
+  _onEvent = onEvent;
 }
 
 void RotaryEncoder::initialize()
@@ -33,11 +30,11 @@ void RotaryEncoder::tick()
 
     if (newBtnValue == LOW)
     {
-      _onButtonPress();
+      _onEvent(BUTTON_PRESSED);
     }
     else
     {
-      _onButtonRelease();
+      _onEvent(BUTTON_RELEASED);
     }
   }
 
@@ -56,7 +53,7 @@ void RotaryEncoder::tick()
 
       if (_pin1Value != _pin2Value)
       {
-        _onRotateCCW();
+        _onEvent(ROTATE_CCW);
       }
     }
   }
@@ -73,7 +70,7 @@ void RotaryEncoder::tick()
 
       if (_pin1Value != _pin2Value)
       {
-        _onRotateCW();
+        _onEvent(ROTATE_CW);
       }
     }
   }

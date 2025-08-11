@@ -7,14 +7,11 @@ uint8_t button = D2;
 uint8_t dt = D1;
 uint8_t clk = D0;
 
-void onButtonPress();
-void onButtonRelease();
-void onRotateCW();
-void onRotateCCW();
+void onRotaryEncoderEvent(RotaryEncoderEvent);
 
 hardwareAbstraction::Hal hal = hardwareAbstraction::Hal();
 
-RotaryEncoder rotaryEncoder = RotaryEncoder(hal, button, dt, clk, onButtonPress, onButtonRelease, onRotateCW, onRotateCCW);
+RotaryEncoder rotaryEncoder = RotaryEncoder(hal, button, dt, clk, onRotaryEncoderEvent);
 
 void setup()
 {
@@ -77,5 +74,29 @@ void onRotateCCW()
   else
   {
     Serial.println("Brightness Down");
+  }
+}
+
+void onRotaryEncoderEvent(RotaryEncoderEvent event)
+{
+  if (event == ROTATE_CW)
+  {
+    onRotateCW();
+  }
+  else if (event == ROTATE_CCW)
+  {
+    onRotateCCW();
+  }
+  else if (event == BUTTON_PRESSED)
+  {
+    onButtonPress();
+  }
+  else if (event == BUTTON_RELEASED)
+  {
+    onButtonRelease();
+  }
+  else
+  {
+    Serial.println("ERROR - Unknown event " + event);
   }
 }
