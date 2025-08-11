@@ -19,7 +19,7 @@ namespace RotaryEncoder
   {
   public:
     // ----- Constructor -----
-    RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int pin1, int pin2, std::function<void(Event)> onEvent);
+    RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int encClick, int encA, int encB, std::function<void(Event)> onEvent);
 
     ~RotaryEncoder() = default;
 
@@ -30,10 +30,10 @@ namespace RotaryEncoder
   private:
     hardwareAbstraction::Hal_IF &_hal;
 
-    int _button, _pin1, _pin2; // Arduino pins used for the encoder.
+    int _encClick, _encA, _encB; // Arduino pins used for the encoder.
 
-    bool _buttonValue, _pin1Value, _pin2Value;
-    int _pin1ChangeCount, _pin2ChangeCount;
+    bool _encClickValue, _encAValue, _encBValue;
+    int _encAChangeCount, _encBChangeCount;
 
     std::function<void(Event)> _onEvent;
   };

@@ -3,33 +3,33 @@
 namespace RotaryEncoder
 {
 
-  RotaryEncoder::RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int pin1, int pin2, std::function<void(Event)> onEvent) : _hal(hal)
+  RotaryEncoder::RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int encClick, int encA, int encB, std::function<void(Event)> onEvent) : _hal(hal)
   {
-    _button = button;
-    _pin1 = pin1;
-    _pin2 = pin2;
+    _encClick = encClick;
+    _encA = encA;
+    _encB = encB;
 
-    _pin1ChangeCount = 0;
-    _pin2ChangeCount = 0;
+    _encAChangeCount = 0;
+    _encBChangeCount = 0;
 
     _onEvent = onEvent;
   }
 
   void RotaryEncoder::initialize()
   {
-    _buttonValue = HIGH;
-    _pin1Value = _hal.digitalRead(_pin1);
-    _pin2Value = _hal.digitalRead(_pin2);
+    _encClickValue = HIGH;
+    _encAValue = _hal.digitalRead(_encA);
+    _encBValue = _hal.digitalRead(_encB);
   }
 
   void RotaryEncoder::tick()
   {
 
-    bool newBtnValue = _hal.digitalRead(_button);
-    if (newBtnValue != _buttonValue)
+    bool newBtnValue = _hal.digitalRead(_encClick);
+    if (newBtnValue != _encClickValue)
     { // Push button pressed
       // delay(100); // Key debounce handling
-      _buttonValue = newBtnValue;
+      _encClickValue = newBtnValue;
 
       if (newBtnValue == LOW)
       {
@@ -41,37 +41,37 @@ namespace RotaryEncoder
       }
     }
 
-    // Check for dt change
-    bool newDtValue = _hal.digitalRead(_pin1);
-    bool newClkValue = _hal.digitalRead(_pin2);
-    if (newDtValue != _pin1Value)
+    // Check for rotate change
+    bool newEncAValue = _hal.digitalRead(_encA);
+    bool newEncBValue = _hal.digitalRead(_encB);
+    if (newEncAValue != _encAValue)
     {
-      _pin1ChangeCount += 1;
+      _encAChangeCount += 1;
 
-      if (_pin1ChangeCount > 10)
+      if (_encAChangeCount > 10)
       {
         // Debounce input by waiting for over 10 loops with input changed before confirming
-        _pin1Value = newDtValue;
-        _pin1ChangeCount = 0;
+        _encAValue = newEncAValue;
+        _encAChangeCount = 0;
 
-        if (_pin1Value != _pin2Value)
+        if (_encAValue != _encBValue)
         {
           _onEvent(ROTATE_CCW);
         }
       }
     }
 
-    if (newClkValue != _pin2Value)
+    if (newEncBValue != _encBValue)
     {
-      _pin2ChangeCount += 1;
+      _encBChangeCount += 1;
 
-      if (_pin2ChangeCount > 10)
+      if (_encBChangeCount > 10)
       {
         // Debounce input by waiting for over 10 loops with input changed before confirming
-        _pin2Value = newClkValue;
-        _pin2ChangeCount = 0;
+        _encBValue = newEncBValue;
+        _encBChangeCount = 0;
 
-        if (_pin1Value != _pin2Value)
+        if (_encAValue != _encBValue)
         {
           _onEvent(ROTATE_CW);
         }
