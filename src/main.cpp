@@ -1,5 +1,7 @@
 #include <Arduino.h>
-#include "./RotaryEncoder/RotaryEncoder.h"
+
+#include "hal.h"
+#include "RotaryEncoder.h"
 
 uint8_t button = D2;
 uint8_t dt = D1;
@@ -10,11 +12,17 @@ void onButtonRelease();
 void onRotateCW();
 void onRotateCCW();
 
-RotaryEncoder rotaryEncoder = RotaryEncoder(button, dt, clk, onButtonPress, onButtonRelease, onRotateCW, onRotateCCW);
+hardwareAbstraction::Hal hal = hardwareAbstraction::Hal();
+
+RotaryEncoder rotaryEncoder = RotaryEncoder(hal, button, dt, clk, onButtonPress, onButtonRelease, onRotateCW, onRotateCCW);
 
 void setup()
 {
   Serial.begin(115200);
+
+  pinMode(button, INPUT_PULLUP);
+  pinMode(dt, INPUT_PULLUP);
+  pinMode(clk, INPUT_PULLUP);
 
   Serial.println("Setup Complete");
 }

@@ -1,18 +1,14 @@
-#include <Arduino.h>
 #include "RotaryEncoder.h"
 
-RotaryEncoder::RotaryEncoder(int button, int pin1, int pin2, void onButtonPress(), void onButtonRelease(), void onRotateCW(), void onRotateCCW())
+RotaryEncoder::RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int pin1, int pin2, std::function<void(void)> onButtonPress, std::function<void(void)> onButtonRelease, std::function<void(void)> onRotateCW, std::function<void(void)> onRotateCCW) : _hal(hal)
 {
   _button = button;
   _pin1 = pin1;
   _pin2 = pin2;
 
-  pinMode(button, INPUT_PULLUP);
-  pinMode(pin1, INPUT_PULLUP);
-  pinMode(pin2, INPUT_PULLUP);
-
-  _pin1Value = digitalRead(_pin1);
-  _pin2Value = digitalRead(_pin2);
+  _buttonValue = HIGH;
+  _pin1Value = _hal.digitalRead(_pin1);
+  _pin2Value = _hal.digitalRead(_pin2);
 
   _pin1ChangeCount = 0;
   _pin2ChangeCount = 0;
@@ -26,10 +22,10 @@ RotaryEncoder::RotaryEncoder(int button, int pin1, int pin2, void onButtonPress(
 void RotaryEncoder::tick()
 {
 
-  bool newBtnValue = digitalRead(_button);
+  bool newBtnValue = _hal.digitalRead(_button);
   if (newBtnValue != _buttonValue)
-  {             // Push button pressed
-    delay(100); // Key debounce handling
+  { // Push button pressed
+    // delay(100); // Key debounce handling
     _buttonValue = newBtnValue;
 
     if (newBtnValue == LOW)
@@ -43,8 +39,8 @@ void RotaryEncoder::tick()
   }
 
   // Check for dt change
-  bool newDtValue = digitalRead(_pin1);
-  bool newClkValue = digitalRead(_pin2);
+  bool newDtValue = _hal.digitalRead(_pin1);
+  bool newClkValue = _hal.digitalRead(_pin2);
   if (newDtValue != _pin1Value)
   {
     _pin1ChangeCount += 1;
