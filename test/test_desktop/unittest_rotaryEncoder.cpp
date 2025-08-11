@@ -31,11 +31,7 @@ protected:
     EXPECT_CALL(hal_mock, digitalRead(encClick)).WillRepeatedly(Return(HIGH));
 
     rotaryEncoder = new RotaryEncoder(hal_mock, encClick, encAPin, encBPin, onButtonPress_mock.AsStdFunction(), onButtonRelease_mock.AsStdFunction(), onRotateCW_mock.AsStdFunction(), onRotateCCW_mock.AsStdFunction());
-  }
-
-  virtual void TearDown()
-  {
-    delete rotaryEncoder;
+    rotaryEncoder->initialize();
   }
 
   NiceMock<Hal_mock> hal_mock{};

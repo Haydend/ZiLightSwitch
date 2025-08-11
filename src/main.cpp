@@ -24,6 +24,8 @@ void setup()
   pinMode(dt, INPUT_PULLUP);
   pinMode(clk, INPUT_PULLUP);
 
+  rotaryEncoder.initialize();
+
   Serial.println("Setup Complete");
 }
 

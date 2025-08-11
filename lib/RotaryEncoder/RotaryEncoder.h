@@ -12,6 +12,8 @@ public:
 
   ~RotaryEncoder() = default;
 
+  void initialize();
+
   void tick();
 
 private:

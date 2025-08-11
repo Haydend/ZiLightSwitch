@@ -6,10 +6,6 @@ RotaryEncoder::RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int p
   _pin1 = pin1;
   _pin2 = pin2;
 
-  _buttonValue = HIGH;
-  _pin1Value = _hal.digitalRead(_pin1);
-  _pin2Value = _hal.digitalRead(_pin2);
-
   _pin1ChangeCount = 0;
   _pin2ChangeCount = 0;
 
@@ -17,6 +13,13 @@ RotaryEncoder::RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int button, int p
   _onButtonRelease = onButtonRelease;
   _onRotateCW = onRotateCW;
   _onRotateCCW = onRotateCCW;
+}
+
+void RotaryEncoder::initialize()
+{
+  _buttonValue = HIGH;
+  _pin1Value = _hal.digitalRead(_pin1);
+  _pin2Value = _hal.digitalRead(_pin2);
 }
 
 void RotaryEncoder::tick()
