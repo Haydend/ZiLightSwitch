@@ -7,14 +7,14 @@ namespace Input
 
   void DigitalInput::initialize()
   {
-    _lastValue = _hal.digitalRead(_pin);
-    _lastChange = _hal.millis();
-
     std::function<void()> tickWrapper = [this]()
     {
       this->tick();
     };
     _hal.attachInterrupt(_pin, tickWrapper, CHANGE);
+
+    _lastValue = _hal.digitalRead(_pin);
+    _lastChange = _hal.millis();
   }
 
   void DigitalInput::registerOnChangeCallback(std::function<void(bool)> onChange)
@@ -25,7 +25,7 @@ namespace Input
   void DigitalInput::tick()
   {
     // Debounce, by only accepting changes 10 milliseconds after the last change
-    if (_lastChange - _hal.millis() > 10)
+    if (_hal.millis() - _lastChange > 10)
     {
       bool latestValue = _hal.digitalRead(_pin);
       if (latestValue != _lastValue)

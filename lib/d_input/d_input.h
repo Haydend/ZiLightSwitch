@@ -2,6 +2,7 @@
 #define d_input_h
 
 #include "hal_if.h"
+#include <functional>
 
 namespace Input
 {

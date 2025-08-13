@@ -8,6 +8,7 @@
 #else
 
 #include "arduino_types.h"
+#include <functional>
 
 #endif
 

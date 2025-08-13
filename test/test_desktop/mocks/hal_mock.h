@@ -11,6 +11,7 @@ public:
   MOCK_METHOD(bool, digitalRead, (uint8_t pinId), (const, override));
   MOCK_METHOD(void, digitalWrite, (uint8_t pinId, bool value), (const, override));
   MOCK_METHOD(unsigned long, millis, (), (const, override));
+  MOCK_METHOD(void, attachInterrupt, (uint8_t pinId, std::function<void(void)> intRoutine, int mode), (const, override));
 };
 
 #endif // HAL_MOCK_H
