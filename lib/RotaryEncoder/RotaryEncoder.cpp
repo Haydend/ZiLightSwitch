@@ -3,79 +3,66 @@
 namespace RotaryEncoder
 {
 
-  RotaryEncoder::RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int encClick, int encA, int encB, std::function<void(Event)> onEvent) : _hal(hal)
+  RotaryEncoder::RotaryEncoder(Input::DigitalInput &encClick, Input::DigitalInput &encA, Input::DigitalInput &encB, std::function<void(Event)> onEvent) : _encClick(encClick), _encA(encA), _encB(encB)
   {
-    _encClick = encClick;
-    _encA = encA;
-    _encB = encB;
-
-    _encAChangeCount = 0;
-    _encBChangeCount = 0;
-
     _onEvent = onEvent;
   }
 
   void RotaryEncoder::initialize()
   {
-    _encClickValue = HIGH;
-    _encAValue = _hal.digitalRead(_encA);
-    _encBValue = _hal.digitalRead(_encB);
+    std::function<void(bool)> onClickWrapper = [this](bool value)
+    {
+      this->onClickChange(value);
+    };
+    _encClick.registerOnChangeCallback(onClickWrapper);
+    _encClick.initialize();
+
+    std::function<void(bool)> onEncAWrapper = [this](bool value)
+    {
+      this->onEncAChange(value);
+    };
+    _encA.registerOnChangeCallback(onEncAWrapper);
+    _encA.initialize();
+
+    std::function<void(bool)> onEncBWrapper = [this](bool value)
+    {
+      this->onEncBChange(value);
+    };
+    _encB.registerOnChangeCallback(onEncBWrapper);
+    _encB.initialize();
   }
 
   void RotaryEncoder::tick()
   {
+  }
 
-    bool newBtnValue = _hal.digitalRead(_encClick);
-    if (newBtnValue != _encClickValue)
-    { // Push button pressed
-      // delay(100); // Key debounce handling
-      _encClickValue = newBtnValue;
-
-      if (newBtnValue == LOW)
-      {
-        _onEvent(BUTTON_PRESSED);
-      }
-      else
-      {
-        _onEvent(BUTTON_RELEASED);
-      }
-    }
-
-    // Check for rotate change
-    bool newEncAValue = _hal.digitalRead(_encA);
-    bool newEncBValue = _hal.digitalRead(_encB);
-    if (newEncAValue != _encAValue)
+  void RotaryEncoder::onClickChange(bool value)
+  {
+    if (!value)
     {
-      _encAChangeCount += 1;
-
-      if (_encAChangeCount > 10)
-      {
-        // Debounce input by waiting for over 10 loops with input changed before confirming
-        _encAValue = newEncAValue;
-        _encAChangeCount = 0;
-
-        if (_encAValue != _encBValue)
-        {
-          _onEvent(ROTATE_CCW);
-        }
-      }
+      _onEvent(BUTTON_PRESSED);
     }
-
-    if (newEncBValue != _encBValue)
+    else
     {
-      _encBChangeCount += 1;
+      _onEvent(BUTTON_RELEASED);
+    }
+  }
 
-      if (_encBChangeCount > 10)
-      {
-        // Debounce input by waiting for over 10 loops with input changed before confirming
-        _encBValue = newEncBValue;
-        _encBChangeCount = 0;
+  void RotaryEncoder::onEncAChange(bool aValue)
+  {
+    bool bValue = _encB.currentValue();
+    if (aValue != bValue)
+    {
+      _onEvent(ROTATE_CCW);
+    }
+  }
 
-        if (_encAValue != _encBValue)
-        {
-          _onEvent(ROTATE_CW);
-        }
-      }
+  void RotaryEncoder::onEncBChange(bool bValue)
+  {
+    bool aValue = _encA.currentValue();
+    if (bValue != aValue)
+    {
+      _onEvent(ROTATE_CW);
     }
   }
 

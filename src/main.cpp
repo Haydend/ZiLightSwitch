@@ -2,34 +2,36 @@
 
 #include "hal.h"
 #include "RotaryEncoder.h"
+#include "d_input.h"
 
-uint8_t button = D2;
-uint8_t dt = D1;
-uint8_t clk = D0;
+uint8_t encClickPin = D2;
+uint8_t encAPin = D1;
+uint8_t encBPin = D0;
 
 void onRotaryEncoderEvent(RotaryEncoder::Event);
 
 hardwareAbstraction::Hal hal = hardwareAbstraction::Hal();
 
-RotaryEncoder::RotaryEncoder rotaryEncoder = RotaryEncoder::RotaryEncoder(hal, button, dt, clk, onRotaryEncoderEvent);
+Input::DigitalInput encClickInput = Input::DigitalInput(hal, encClickPin);
+Input::DigitalInput encAInput = Input::DigitalInput(hal, encAPin);
+Input::DigitalInput encBInput = Input::DigitalInput(hal, encBPin);
+
+RotaryEncoder::RotaryEncoder rotaryEncoder = RotaryEncoder::RotaryEncoder(encClickInput, encAInput, encBInput, onRotaryEncoderEvent);
 
 void setup()
 {
   Serial.begin(115200);
 
-  pinMode(button, INPUT_PULLUP);
-  pinMode(dt, INPUT_PULLUP);
-  pinMode(clk, INPUT_PULLUP);
+  pinMode(encClickPin, INPUT_PULLUP);
+  pinMode(encAPin, INPUT_PULLUP);
+  pinMode(encBPin, INPUT_PULLUP);
 
   rotaryEncoder.initialize();
 
   Serial.println("Setup Complete");
 }
 
-void loop()
-{
-  rotaryEncoder.tick();
-}
+void loop() {}
 
 bool buttonPressed = false;
 bool rotateSincePressed = false;

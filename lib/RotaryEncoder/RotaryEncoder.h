@@ -2,6 +2,7 @@
 #define RotaryEncoder_h
 
 #include "hal_if.h"
+#include "d_input.h"
 #include <functional>
 
 namespace RotaryEncoder
@@ -19,7 +20,7 @@ namespace RotaryEncoder
   {
   public:
     // ----- Constructor -----
-    RotaryEncoder(hardwareAbstraction::Hal_IF &hal, int encClick, int encA, int encB, std::function<void(Event)> onEvent);
+    RotaryEncoder(Input::DigitalInput &encClick, Input::DigitalInput &encA, Input::DigitalInput &encB, std::function<void(Event)> onEvent);
 
     ~RotaryEncoder() = default;
 
@@ -28,14 +29,13 @@ namespace RotaryEncoder
     void tick();
 
   private:
-    hardwareAbstraction::Hal_IF &_hal;
-
-    int _encClick, _encA, _encB; // Arduino pins used for the encoder.
-
-    bool _encClickValue, _encAValue, _encBValue;
-    int _encAChangeCount, _encBChangeCount;
+    Input::DigitalInput &_encClick, &_encA, &_encB;
 
     std::function<void(Event)> _onEvent;
+
+    void onClickChange(bool);
+    void onEncAChange(bool);
+    void onEncBChange(bool);
   };
 
 }

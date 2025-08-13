@@ -22,6 +22,8 @@ namespace hardwareAbstraction
 
     virtual bool digitalRead(uint8_t pinId) const = 0;
     virtual void digitalWrite(uint8_t pinId, bool value) const = 0;
+    virtual unsigned long millis() const = 0;
+    virtual void attachInterrupt(uint8_t pinId, std::function<void(void)> intRoutine, int mode) const = 0;
   };
 
 } // hardwareAbstraction

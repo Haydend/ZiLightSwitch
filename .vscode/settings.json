@@ -68,6 +68,10 @@
     "text_encoding": "cpp",
     "thread": "cpp",
     "typeinfo": "cpp",
-    "variant": "cpp"
+    "variant": "cpp",
+    "bitset": "cpp",
+    "netfwd": "cpp",
+    "source_location": "cpp",
+    "cinttypes": "cpp"
   }
 }
