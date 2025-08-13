@@ -41,32 +41,71 @@ protected:
 
 TEST_F(DigitalInput_Test, when_input_changes)
 {
-  // Value changes to low and it has been 99 ms since last change
-  EXPECT_CALL(hal_mock, millis).WillRepeatedly(Return(100));
-  EXPECT_CALL(hal_mock, digitalRead(mockPinNo)).WillRepeatedly(Return(LOW));
-
   EXPECT_CALL(onChange_mock, Call(LOW)).Times(1);
 
+  // Value changes to low and it has been 100 ms since last change
+  ON_CALL(hal_mock, millis).WillByDefault(Return(100));
+  ON_CALL(hal_mock, digitalRead(mockPinNo)).WillByDefault(Return(LOW));
   interruptCallback();
 }
 
 TEST_F(DigitalInput_Test, when_input_value_does_not_change)
 {
-  EXPECT_CALL(hal_mock, millis).WillRepeatedly(Return(100));
-  EXPECT_CALL(hal_mock, digitalRead(mockPinNo)).WillRepeatedly(Return(HIGH)); // Value stays high
-
   EXPECT_CALL(onChange_mock, Call(LOW)).Times(0);
 
+  ON_CALL(hal_mock, millis).WillByDefault(Return(100));
+  ON_CALL(hal_mock, digitalRead(mockPinNo)).WillByDefault(Return(HIGH)); // Value stays high
   interruptCallback();
 }
 
 TEST_F(DigitalInput_Test, when_input_changes_too_quickly)
 {
-
-  EXPECT_CALL(hal_mock, millis).WillRepeatedly(Return(4)); // Only 3 milliseconds since last change
-  EXPECT_CALL(hal_mock, digitalRead(mockPinNo)).WillRepeatedly(Return(LOW));
-
   EXPECT_CALL(onChange_mock, Call(LOW)).Times(0);
 
+  ON_CALL(hal_mock, millis).WillByDefault(Return(4)); // Only 3 milliseconds since last change
+  ON_CALL(hal_mock, digitalRead(mockPinNo)).WillByDefault(Return(LOW));
+  interruptCallback();
+}
+
+TEST_F(DigitalInput_Test, input_is_debounced)
+{
+  // Simluate a 'bebouncing' input and check onChange is only call once
+  EXPECT_CALL(onChange_mock, Call(LOW)).Times(1);
+
+  // Pin gos low, then bounces twice, before settling
+  ON_CALL(hal_mock, millis).WillByDefault(Return(100));
+  ON_CALL(hal_mock, digitalRead(mockPinNo)).WillByDefault(Return(LOW));
+  interruptCallback();
+
+  ON_CALL(hal_mock, millis).WillByDefault(Return(101));
+  ON_CALL(hal_mock, digitalRead(mockPinNo)).WillByDefault(Return(HIGH));
+  interruptCallback();
+
+  ON_CALL(hal_mock, millis).WillByDefault(Return(102));
+  ON_CALL(hal_mock, digitalRead(mockPinNo)).WillByDefault(Return(LOW));
+  interruptCallback();
+
+  ON_CALL(hal_mock, millis).WillByDefault(Return(103));
+  ON_CALL(hal_mock, digitalRead(mockPinNo)).WillByDefault(Return(HIGH));
+  interruptCallback();
+
+  ON_CALL(hal_mock, millis).WillByDefault(Return(104));
+  ON_CALL(hal_mock, digitalRead(mockPinNo)).WillByDefault(Return(LOW));
+  interruptCallback();
+}
+
+TEST_F(DigitalInput_Test, changes_in_input_each_call_the_callback)
+{
+  EXPECT_CALL(onChange_mock, Call(LOW)).Times(1);
+  EXPECT_CALL(onChange_mock, Call(HIGH)).Times(1);
+
+  // Pin gos low, 100ms after starting
+  ON_CALL(hal_mock, millis).WillByDefault(Return(100));
+  ON_CALL(hal_mock, digitalRead(mockPinNo)).WillByDefault(Return(LOW));
+  interruptCallback();
+
+  // Pin gos high, 100ms after last change
+  ON_CALL(hal_mock, millis).WillByDefault(Return(200));
+  ON_CALL(hal_mock, digitalRead(mockPinNo)).WillByDefault(Return(HIGH));
   interruptCallback();
 }
