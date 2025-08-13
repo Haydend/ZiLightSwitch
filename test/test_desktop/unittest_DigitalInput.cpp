@@ -39,6 +39,20 @@ protected:
   Input::DigitalInput *digitalInput{nullptr};
 };
 
+TEST_F(DigitalInput_Test, when_input_start_low_and_changes)
+{
+  EXPECT_CALL(onChange_mock, Call(HIGH)).Times(1);
+
+  // Re-initialize the input, with the pin low
+  ON_CALL(hal_mock, digitalRead(mockPinNo)).WillByDefault(Return(LOW));
+  digitalInput->initialize();
+
+  // Value changes to high and it has been 100 ms since last change
+  ON_CALL(hal_mock, millis).WillByDefault(Return(100));
+  ON_CALL(hal_mock, digitalRead(mockPinNo)).WillByDefault(Return(HIGH));
+  interruptCallback();
+}
+
 TEST_F(DigitalInput_Test, when_input_changes)
 {
   EXPECT_CALL(onChange_mock, Call(LOW)).Times(1);
