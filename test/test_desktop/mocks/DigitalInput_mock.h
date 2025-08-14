@@ -11,20 +11,19 @@ public:
   MOCK_METHOD(void, initialize, (), (override));
   MOCK_METHOD(void, tick, (), (override));
   MOCK_METHOD(bool, currentValue, (), (override));
-  MOCK_METHOD(void, registerOnChangeCallback, (std::function<void(bool)>), (override));
 
-  // void registerOnChangeCallback(std::function<void(bool)> callback) override
-  // {
-  //   _callback = callback;
-  // }
+  void registerOnChangeCallback(std::function<void(bool)> callback) override
+  {
+    _callback = callback;
+  }
 
-  // void triggerChange(bool newValue)
-  // {
-  //   _callback(newValue);
-  // }
+  void triggerChange(bool newValue)
+  {
+    _callback(newValue);
+  }
 
-  // private:
-  //   std::function<void(bool)> _callback;
+private:
+  std::function<void(bool)> _callback;
 };
 
 #endif
