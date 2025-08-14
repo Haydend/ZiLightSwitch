@@ -20,7 +20,7 @@ namespace RotaryEncoder
   {
   public:
     // ----- Constructor -----
-    RotaryEncoder(Input::DigitalInput &encClick, Input::DigitalInput &encA, Input::DigitalInput &encB, std::function<void(Event)> onEvent);
+    RotaryEncoder(Input::IDigitalInput &encClick, Input::IDigitalInput &encA, Input::IDigitalInput &encB, std::function<void(Event)> onEvent);
 
     ~RotaryEncoder() = default;
 
@@ -29,7 +29,7 @@ namespace RotaryEncoder
     void tick();
 
   private:
-    Input::DigitalInput &_encClick, &_encA, &_encB;
+    Input::IDigitalInput &_encClick, &_encA, &_encB;
 
     std::function<void(Event)> _onEvent;
 

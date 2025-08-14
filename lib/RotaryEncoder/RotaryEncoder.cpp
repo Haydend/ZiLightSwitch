@@ -3,7 +3,7 @@
 namespace RotaryEncoder
 {
 
-  RotaryEncoder::RotaryEncoder(Input::DigitalInput &encClick, Input::DigitalInput &encA, Input::DigitalInput &encB, std::function<void(Event)> onEvent) : _encClick(encClick), _encA(encA), _encB(encB)
+  RotaryEncoder::RotaryEncoder(Input::IDigitalInput &encClick, Input::IDigitalInput &encA, Input::IDigitalInput &encB, std::function<void(Event)> onEvent) : _encClick(encClick), _encA(encA), _encB(encB)
   {
     _onEvent = onEvent;
   }
