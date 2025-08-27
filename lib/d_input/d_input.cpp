@@ -7,11 +7,11 @@ namespace Input
 
   void DigitalInput::initialize()
   {
-    std::function<void()> tickWrapper = [this]()
-    {
-      this->tick();
-    };
-    _hal.attachInterrupt(_pin, tickWrapper, CHANGE);
+    // std::function<void()> tickWrapper = [this]()
+    // {
+    //   this->tick();
+    // };
+    // _hal.attachInterrupt(_pin, tickWrapper, CHANGE);
 
     _lastValue = _hal.digitalRead(_pin);
     _lastChange = _hal.millis();

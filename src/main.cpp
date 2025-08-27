@@ -5,6 +5,7 @@
 #include "RotaryEncoder.h"
 #include "d_input.h"
 #include "zbBetterDimmerSwitch.h"
+#include "BrightnessHandler.h"
 
 #define SWITCH_ENDPOINT_NUMBER 5
 
@@ -23,6 +24,8 @@ Input::DigitalInput encBInput = Input::DigitalInput(hal, encBPin);
 RotaryEncoder::RotaryEncoder rotaryEncoder = RotaryEncoder::RotaryEncoder(encClickInput, encAInput, encBInput, onRotaryEncoderEvent);
 
 ZbBetterDimmerSwitch zbSwitch = ZbBetterDimmerSwitch(SWITCH_ENDPOINT_NUMBER);
+
+BrightnessHandler brightnessHandler = BrightnessHandler(hal, zbSwitch, 13);
 
 void setup()
 {
@@ -56,7 +59,10 @@ void setup()
   Serial.println("Setup Complete");
 }
 
-void loop() {}
+void loop()
+{
+  rotaryEncoder.tick();
+}
 
 bool buttonPressed = false;
 bool rotateSincePressed = false;
@@ -87,7 +93,7 @@ void onRotateCW()
   }
   else
   {
-    zbSwitch.moveBrightness(BRIGHTNESS_UP, 13, 1);
+    brightnessHandler.Up();
 
     Serial.println("Brightness Up");
   }
@@ -103,7 +109,7 @@ void onRotateCCW()
   }
   else
   {
-    zbSwitch.moveBrightness(BRIGHTNESS_DOWN, 13, 1);
+    brightnessHandler.Down();
     Serial.println("Brightness Down");
   }
 }

@@ -34,6 +34,9 @@ namespace RotaryEncoder
 
   void RotaryEncoder::tick()
   {
+    _encClick.tick();
+    _encA.tick();
+    _encB.tick();
   }
 
   void RotaryEncoder::onClickChange(bool value)
