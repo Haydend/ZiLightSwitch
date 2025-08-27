@@ -1,8 +1,55 @@
 #include <Arduino.h>
+#include "Zigbee.h"
 
 #include "hal.h"
 #include "RotaryEncoder.h"
 #include "d_input.h"
+
+// #include "ZigbeeEP.h"
+// #include "ha/esp_zigbee_ha_standard.h"
+
+#define SWITCH_ENDPOINT_NUMBER 5
+
+// uint8_t esp_zb_zcl_level_move_cmd_req(esp_zb_zcl_level_move_cmd_s *cmd_req);
+
+class ZigbeBetterDimmerSwitch : public ZigbeeColorDimmerSwitch
+{
+public:
+  ZigbeBetterDimmerSwitch(uint8_t endpoint) : ZigbeeColorDimmerSwitch(endpoint) {};
+
+  void moveBrightness(uint8_t mode)
+  {
+    if (_is_bound)
+    {
+      esp_zb_zcl_level_step_cmd_s cmd_req = {0};
+      cmd_req.zcl_basic_cmd.src_endpoint = _endpoint;
+      cmd_req.address_mode = ESP_ZB_APS_ADDR_MODE_DST_ADDR_ENDP_NOT_PRESENT;
+      cmd_req.step_mode = mode; // 0 up, 1 down
+      cmd_req.step_size = 13;
+      cmd_req.transition_time = 1;
+      Serial.println("Sending cmd");
+      esp_zb_lock_acquire(portMAX_DELAY);
+      esp_zb_zcl_level_step_cmd_req(&cmd_req);
+      esp_zb_lock_release();
+      Serial.println("cmd sent");
+    }
+    else
+    {
+      log_e("Light not bound");
+    }
+  };
+
+  void brightnessUp()
+  {
+    moveBrightness(0);
+  };
+
+  // Methods to control the light
+  void brightnessDown()
+  {
+    moveBrightness(1);
+  };
+};
 
 uint8_t encClickPin = D2;
 uint8_t encAPin = D1;
@@ -18,6 +65,8 @@ Input::DigitalInput encBInput = Input::DigitalInput(hal, encBPin);
 
 RotaryEncoder::RotaryEncoder rotaryEncoder = RotaryEncoder::RotaryEncoder(encClickInput, encAInput, encBInput, onRotaryEncoderEvent);
 
+ZigbeBetterDimmerSwitch zbSwitch = ZigbeBetterDimmerSwitch(SWITCH_ENDPOINT_NUMBER);
+
 void setup()
 {
   Serial.begin(115200);
@@ -27,6 +76,25 @@ void setup()
   pinMode(encBPin, INPUT_PULLUP);
 
   rotaryEncoder.initialize();
+
+  zbSwitch.setManufacturerAndModel("Espressif", "ZigbeeSwitch");
+  zbSwitch.allowMultipleBinding(true);
+
+  Zigbee.addEndpoint(&zbSwitch);
+
+  if (!Zigbee.begin())
+  {
+    Serial.println("Zigbee failed to start!");
+    Serial.println("Rebooting...");
+    ESP.restart();
+  }
+  Serial.println("Connecting to network");
+  while (!Zigbee.connected())
+  {
+    Serial.print(".");
+    delay(100);
+  }
+  Serial.println();
 
   Serial.println("Setup Complete");
 }
@@ -46,6 +114,7 @@ void onButtonRelease()
   if (!rotateSincePressed)
   {
     Serial.println("Toggle Light");
+    zbSwitch.lightToggle();
   }
 
   buttonPressed = false;
@@ -61,6 +130,8 @@ void onRotateCW()
   }
   else
   {
+    zbSwitch.brightnessUp();
+
     Serial.println("Brightness Up");
   }
 }
@@ -75,6 +146,7 @@ void onRotateCCW()
   }
   else
   {
+    zbSwitch.brightnessDown();
     Serial.println("Brightness Down");
   }
 }
