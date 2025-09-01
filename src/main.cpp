@@ -89,6 +89,7 @@ void onRotateCW()
 
   if (buttonPressed)
   {
+    zbSwitch.moveCTemp(C_TEMP_UP, 18, 1);
     Serial.println("Colour Temperature Up");
   }
   else
@@ -105,6 +106,7 @@ void onRotateCCW()
 
   if (buttonPressed)
   {
+    zbSwitch.moveCTemp(C_TEMP_DOWN, 18, 1);
     Serial.println("Colour Temperature Down");
   }
   else
