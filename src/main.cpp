@@ -25,7 +25,6 @@ Input::DigitalInput encBInput = Input::DigitalInput(hal, encBPin);
 RotaryEncoder::RotaryEncoder rotaryEncoder = RotaryEncoder::RotaryEncoder(encClickInput, encAInput, encBInput, onRotaryEncoderEvent);
 
 ZbBetterDimmerSwitch zbSwitch = ZbBetterDimmerSwitch(SWITCH_ENDPOINT_NUMBER);
-
 StepHandler brightnessHandler = BrightnessHandler(hal, zbSwitch, 13);
 StepHandler colourTempHandler = ColourTempHandler(hal, zbSwitch, 13);
 

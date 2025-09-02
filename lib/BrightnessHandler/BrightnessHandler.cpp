@@ -5,14 +5,8 @@ StepHandler ColourTempHandler(hardwareAbstraction::Hal_IF &hal, ZbBetterDimmerSw
 
   SendCommand sendCommand = [&dimmerSwitch](StepDirection stepDirection, uint8_t stepSize, uint16_t transitionTime)
   {
-    if (stepDirection == StepDirection::UP)
-    {
-      dimmerSwitch.moveCTemp(C_TEMP_UP, stepSize, transitionTime);
-    }
-    else
-    {
-      dimmerSwitch.moveCTemp(C_TEMP_DOWN, stepSize, transitionTime);
-    }
+    uint8_t stepMode = stepDirection == StepDirection::UP ? C_TEMP_UP : C_TEMP_DOWN;
+    dimmerSwitch.moveCTemp(stepMode, stepSize, transitionTime);
   };
 
   StepHandler stepHandler = StepHandler(hal, stepSize, sendCommand);

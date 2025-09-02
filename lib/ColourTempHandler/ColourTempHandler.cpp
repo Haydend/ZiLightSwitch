@@ -4,14 +4,8 @@ StepHandler BrightnessHandler(hardwareAbstraction::Hal_IF &hal, ZbBetterDimmerSw
 {
   SendCommand sendCommand = [&dimmerSwitch](StepDirection stepDirection, uint8_t stepSize, uint16_t transitionTime)
   {
-    if (stepDirection == StepDirection::UP)
-    {
-      dimmerSwitch.moveBrightness(BRIGHTNESS_UP, stepSize, transitionTime);
-    }
-    else
-    {
-      dimmerSwitch.moveBrightness(BRIGHTNESS_DOWN, stepSize, transitionTime);
-    }
+    uint8_t stepMode = stepDirection == StepDirection::UP ? BRIGHTNESS_UP : BRIGHTNESS_DOWN;
+    dimmerSwitch.moveBrightness(stepMode, stepSize, transitionTime);
   };
 
   StepHandler stepHandler = StepHandler(hal, stepSize, sendCommand);
