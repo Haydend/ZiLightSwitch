@@ -6,6 +6,7 @@
 #include "d_input.h"
 #include "zbBetterDimmerSwitch.h"
 #include "BrightnessHandler.h"
+#include "ColourTempHandler.h"
 
 #define SWITCH_ENDPOINT_NUMBER 5
 
@@ -25,7 +26,8 @@ RotaryEncoder::RotaryEncoder rotaryEncoder = RotaryEncoder::RotaryEncoder(encCli
 
 ZbBetterDimmerSwitch zbSwitch = ZbBetterDimmerSwitch(SWITCH_ENDPOINT_NUMBER);
 
-BrightnessHandler brightnessHandler = BrightnessHandler(hal, zbSwitch, 13);
+StepHandler brightnessHandler = BrightnessHandler(hal, zbSwitch, 13);
+StepHandler colourTempHandler = ColourTempHandler(hal, zbSwitch, 13);
 
 void setup()
 {
@@ -89,13 +91,12 @@ void onRotateCW()
 
   if (buttonPressed)
   {
-    zbSwitch.moveCTemp(C_TEMP_UP, 18, 1);
+    colourTempHandler.Up();
     Serial.println("Colour Temperature Up");
   }
   else
   {
     brightnessHandler.Up();
-
     Serial.println("Brightness Up");
   }
 }
@@ -106,7 +107,7 @@ void onRotateCCW()
 
   if (buttonPressed)
   {
-    zbSwitch.moveCTemp(C_TEMP_DOWN, 18, 1);
+    colourTempHandler.Down();
     Serial.println("Colour Temperature Down");
   }
   else
