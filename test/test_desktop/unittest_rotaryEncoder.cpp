@@ -7,8 +7,6 @@ using ::testing::_;
 using ::testing::NiceMock;
 using ::testing::Return;
 
-void onEvent() {}
-
 class rotaryEncoder_Test : public ::testing::Test
 {
 protected:

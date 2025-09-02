@@ -2,7 +2,6 @@
 #define StepHandler_h
 
 #include "hal_if.h"
-#include "ZbBetterDimmerSwitch.h"
 #include <functional>
 
 enum StepDirection
